@@ -70,7 +70,7 @@ Example record:
 {
   "acronym": "sto",
   "expansion": "**S**ingle **T**hreaded **O**wner",
-  "definition": "A person primarily responsible for delivery of an outcome.",
+  "definition": " ",
   "lookup_count": 42
 }
 ```

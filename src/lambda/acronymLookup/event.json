@@ -1,0 +1,37 @@
+{
+  "version": "2.0",
+  "routeKey": "$default",
+  "rawPath": "/STO",
+  "rawQueryString": "",
+  "headers": {
+    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+    "accept-encoding": "gzip, deflate, br",
+    "accept-language": "en-US,en;q=0.5",
+    "content-length": "0",
+    "host": "acronym.camerontod.com",
+    "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:91.0) Gecko/20100101 Firefox/91.0",
+    "x-amzn-trace-id": "Root=1-61234567-abcdef1234567890abcdef12",
+    "x-forwarded-for": "203.0.113.12",
+    "x-forwarded-port": "443",
+    "x-forwarded-proto": "https"
+  },
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "abcdef123",
+    "domainName": "acronym.camerontod.com",
+    "domainPrefix": "acronym",
+    "http": {
+      "method": "GET",
+      "path": "/STO",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "203.0.113.12",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:91.0) Gecko/20100101 Firefox/91.0"
+    },
+    "requestId": "abcdef12-3456-7890-abcd-ef1234567890",
+    "routeKey": "$default",
+    "stage": "$default",
+    "time": "25/Aug/2025:12:34:56 +0000",
+    "timeEpoch": 1724592896
+  },
+  "isBase64Encoded": false
+}

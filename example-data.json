@@ -1,0 +1,32 @@
+[
+  {
+    "acronym": "sto",
+    "expansion": "**S**ingle **T**hreaded **O**wner",
+    "definition": "A person primarily responsible for delivery of an outcome. They might not do the work, but they understand the work being done and when it will be completed.",
+    "lookup_count": 0
+  },
+  {
+    "acronym": "api",
+    "expansion": "**A**pplication **P**rogramming **I**nterface",
+    "definition": "A set of protocols, routines, and tools for building software applications. It specifies how software components should interact.",
+    "lookup_count": 0
+  },
+  {
+    "acronym": "mvp",
+    "expansion": "**M**inimum **V**iable **P**roduct",
+    "definition": "A development technique in which a new product is developed with sufficient features to satisfy early adopters. The final, complete set of features is only designed and developed after considering feedback from the product's initial users.",
+    "lookup_count": 0
+  },
+  {
+    "acronym": "cicd",
+    "expansion": "**C**ontinuous **I**ntegration / **C**ontinuous **D**eployment",
+    "definition": "A method to frequently deliver apps to customers by introducing automation into the stages of app development. The main concepts attributed to CI/CD are continuous integration, continuous delivery, and continuous deployment.",
+    "lookup_count": 0
+  },
+  {
+    "acronym": "aws",
+    "expansion": "**A**mazon **W**eb **S**ervices",
+    "definition": "A comprehensive, evolving cloud computing platform provided by Amazon that includes a mixture of infrastructure as a service (IaaS), platform as a service (PaaS) and packaged software as a service (SaaS) offerings.",
+    "lookup_count": 0
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "name": "acronym-lookup-lambda",
+  "version": "1.0.0",
+  "description": "Lambda function for serving acronym definitions",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "node test-local.js",
+    "test:watch": "nodemon test-local.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.600.0",
+    "@aws-sdk/lib-dynamodb": "^3.600.0",
+    "aws-lambda": "^1.0.7"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.140",
+    "@types/node": "^20.14.0",
+    "nodemon": "^3.1.0",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
