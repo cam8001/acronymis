@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "@aws-sdk/client-dynamodb": "./mocks/aws-sdk-client-dynamodb.ts",
+    "@aws-sdk/lib-dynamodb": "./mocks/aws-sdk-lib-dynamodb.ts"
+  }
+}
