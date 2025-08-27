@@ -5,6 +5,8 @@ import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as cloudwatch from "aws-cdk-lib/aws-cloudwatch";
+import * as iam from "aws-cdk-lib/aws-iam";
+import * as cr from "aws-cdk-lib/custom-resources";
 import { Construct } from "constructs";
 
 export class AcronymisStack extends cdk.Stack {
@@ -58,17 +60,53 @@ export class AcronymisStack extends cdk.Stack {
     // Grant Lambda permissions to read/write DynamoDB table
     acronymTable.grantReadWriteData(acronymLookupFunction);
 
-    // Lambda Function URL
-    const functionUrl = acronymLookupFunction.addFunctionUrl({
-      authType: cdk.aws_lambda.FunctionUrlAuthType.NONE,
-      cors: {
-        allowedOrigins: corsOrigin ? [corsOrigin] : ["*"],
-        allowedMethods: [cdk.aws_lambda.HttpMethod.GET],
-        allowedHeaders: ["*"],
+    // Add sample data to the table
+    new cr.AwsCustomResource(this, "SampleData", {
+      onUpdate: {
+        service: "DynamoDB",
+        action: "putItem",
+        parameters: {
+          TableName: acronymTable.tableName,
+          Item: {
+            acronym: { S: "sto" },
+            definition: { S: "A person primarily responsible for delivery of an outcome. They might not do the work, but they understand the work being done and when it will be completed." },
+            expansion: { S: "**S**ingle **T**hreaded **O**wner" },
+            lookup_count: { N: "0" }
+          }
+        },
+        physicalResourceId: cr.PhysicalResourceId.of("sample-data-sto")
       },
+      policy: cr.AwsCustomResourcePolicy.fromSdkCalls({
+        resources: [acronymTable.tableArn]
+      })
     });
 
-    // CloudFront distribution
+    // Lambda Function URL with AWS_IAM auth for CloudFront OAC
+    const functionUrl = acronymLookupFunction.addFunctionUrl({
+      authType: cdk.aws_lambda.FunctionUrlAuthType.AWS_IAM,
+    });
+
+    // CloudFront Function to handle favicon.ico
+    const faviconFunction = new cloudfront.Function(this, "FaviconFunction", {
+      code: cloudfront.FunctionCode.fromInline(`
+function handler(event) {
+    var request = event.request;
+    if (request.uri === '/favicon.ico') {
+        return {
+            statusCode: 404,
+            statusDescription: 'Not Found',
+            headers: {
+                'content-type': { value: 'text/plain' },
+                'cache-control': { value: 'public, max-age=86400' }
+            }
+        };
+    }
+    return request;
+}
+      `),
+    });
+
+    // CloudFront distribution with OAC
     const certificate = certificateArn
       ? acm.Certificate.fromCertificateArn(this, "Certificate", certificateArn)
       : undefined;
@@ -78,16 +116,30 @@ export class AcronymisStack extends cdk.Stack {
       "AcronymDistribution",
       {
         defaultBehavior: {
-          origin: new origins.FunctionUrlOrigin(functionUrl),
+          origin:
+            origins.FunctionUrlOrigin.withOriginAccessControl(functionUrl),
           viewerProtocolPolicy:
             cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
           originRequestPolicy: cloudfront.OriginRequestPolicy.CORS_S3_ORIGIN,
+          functionAssociations: [
+            {
+              function: faviconFunction,
+              eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+            },
+          ],
         },
         domainNames: domain ? [domain] : undefined,
         certificate: certificate,
       }
     );
+
+    // Grant CloudFront permission to invoke the Lambda function URL
+    acronymLookupFunction.addPermission("AllowCloudFront", {
+      principal: new iam.ServicePrincipal("cloudfront.amazonaws.com"),
+      action: "lambda:InvokeFunctionUrl",
+      sourceArn: `arn:aws:cloudfront::${this.account}:distribution/${distribution.distributionId}`,
+    });
 
     // CloudWatch Dashboard
     const dashboard = new cloudwatch.Dashboard(this, "AcronymDashboard", {

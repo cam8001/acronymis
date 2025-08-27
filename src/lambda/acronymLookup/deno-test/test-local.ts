@@ -20,9 +20,10 @@ async function testLambda() {
 
     console.log("Status Code:", result.statusCode);
     console.log("Headers:", JSON.stringify(result.headers, null, 2));
-    console.log("\nHTML Response (first 500 chars):");
-    console.log(result.body.substring(0, 500) + "...");
-
+    //console.log("\nHTML Response (first 500 chars):");
+    // console.log(result.body.substring(0, 500) + "...");
+    console.log(result.body);
+    return;
     // Test 404 case
     console.log("\n--- Testing 404 Case ---\n");
     const notFoundEvent = { ...event, rawPath: "/UNKNOWN" };

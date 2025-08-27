@@ -7,7 +7,9 @@ const mockDynamoDB = {
         return {
           Item: {
             acronym: "sto",
-            definition: "A person primarily responsible for delivery of an outcome.",
+            definition:
+              "A person primarily responsible for delivery of an outcome.",
+            display_acronym: "STO",
             expansion: "**S**ingle **T**hreaded **O**wner",
             lookup_count: 42,
           },

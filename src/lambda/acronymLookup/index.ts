@@ -1,7 +1,7 @@
 import {
-  APIGatewayProxyEvent,
-  APIGatewayProxyHandler,
-  APIGatewayProxyResult,
+  LambdaFunctionURLEvent,
+  LambdaFunctionURLHandler,
+  LambdaFunctionURLResult,
 } from "aws-lambda";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import {
@@ -9,6 +9,12 @@ import {
   GetCommand,
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
+
+import he from "he";
+
+// @todo - Move HTML templates into their own files
+// @todo - Parse markdown via a library rather than using regex (suggest marked)
+// @todo - Sanitize output HTML (suggest DOMPurify)
 
 const dynamoClient = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(dynamoClient);
@@ -22,9 +28,9 @@ const HTML_TEMPLATE = `<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta property="og:url" content="{{URL}}">
-    <meta property="og:title" content="{{TITLE}}">
-    <meta property="og:description" content="{{DESCRIPTION}}">
+    <meta property="og:url" content="{{OG_URL}}">
+    <meta property="og:title" content="{{OG_TITLE}}">
+    <meta property="og:description" content="{{OG_DESCRIPTION}}">
     <meta property="og:type" content="article">
     <title>{{TITLE}}</title>
     <style>
@@ -40,8 +46,8 @@ const HTML_TEMPLATE = `<!DOCTYPE html>
     </style>
 </head>
 <body>
-    <div class="acronym">{{ACRONYM_DISPLAY}}</div>
-    <div class="definition">{{DEFINITION_HTML}}</div>
+    <div class="acronym">{{HTML_ACRONYM_DISPLAY}}</div>
+    <div class="definition">{{HTML_DEFINITION}}</div>
 </body>
 </html>`;
 
@@ -67,14 +73,38 @@ const NOT_FOUND_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
-export const handler: APIGatewayProxyHandler = async (
-  event: APIGatewayProxyEvent
-): Promise<APIGatewayProxyResult> => {
+/**
+ *
+ * @param input a string value, from our DynamoDB table.
+ * @returns an HTML safe string.
+ */
+const parseOutPutValue = (input: string): string => {
+  let output = input;
+  return output;
+};
+
+/**
+ * Cleans up text, removing any markup, markdown, and unclosed quotes.
+ *
+ * @param input a string value, from our DynamoDB table.
+ * @returns a plain text string, suitable for embedding in an HTML attribute.
+ */
+const stripMarkdown = (input: string): string => {
+  return input;
+};
+
+const toSafeText = (input: string): string => {
+  return he.encode(input);
+};
+
+export const handler: LambdaFunctionURLHandler = async (
+  event: LambdaFunctionURLEvent
+): Promise<LambdaFunctionURLResult> => {
   console.log("Event:", JSON.stringify(event, null, 2));
 
   try {
     // Extract acronym from path
-    const path = event.path || "";
+    const path = event.rawPath || event.requestContext.http.path || "";
     const acronym = path.substring(1).toLowerCase(); // Remove leading slash and convert to lowercase
 
     if (!acronym) {
@@ -122,33 +152,34 @@ export const handler: APIGatewayProxyHandler = async (
     // Prepare data for template
     const definition = result.Item.definition || "";
     const expansion = result.Item.expansion || "";
-    const acronymUpper = acronym.toUpperCase();
+    const displayAcronym = result.Item.display_acronym || "";
 
     // Simple markdown to HTML conversion for basic formatting
-    const definitionHtml = definition
-      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\*(.*?)\*/g, "<em>$1</em>");
+    const { marked } = await import("marked");
+
+    const htmlDefinition = await marked(definition);
 
     const expansionHtml = expansion
       .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
       .replace(/\*(.*?)\*/g, "<em>$1</em>");
 
-    const title = expansion
-      ? `${acronymUpper} - ${expansion.replace(/\*\*/g, "")}`
-      : acronymUpper;
+    const ogTitle = expansion
+      ? `${displayAcronym} - ${expansion.replace(/\*\*/g, "")}`
+      : displayAcronym;
     const description = definition.replace(/\*\*/g, "").substring(0, 160);
-    const url = `https://${event.headers.host}${path}`;
+    const url = `https://${event.headers.host}` + toSafeText(path);
 
-    const acronymDisplay = expansion
-      ? `${acronymUpper}: ${expansionHtml}`
-      : acronymUpper;
+    const htmlAcronymDisplay = expansion
+      ? `${displayAcronym}: ${expansionHtml}`
+      : displayAcronym;
 
     // Replace template placeholders
-    const html = HTML_TEMPLATE.replace(/{{URL}}/g, url)
-      .replace(/{{TITLE}}/g, title)
-      .replace(/{{DESCRIPTION}}/g, description)
-      .replace(/{{ACRONYM_DISPLAY}}/g, acronymDisplay)
-      .replace(/{{DEFINITION_HTML}}/g, definitionHtml);
+    const html = HTML_TEMPLATE.replace(/{{TITLE}}/g, toSafeText(ogTitle))
+      .replace(/{{OG_URL}}/g, url)
+      .replace(/{{OG_TITLE}}/g, toSafeText(ogTitle))
+      .replace(/{{OG_DESCRIPTION}}/g, toSafeText(description))
+      .replace(/{{HTML_ACRONYM_DISPLAY}}/g, htmlAcronymDisplay)
+      .replace(/{{HTML_DEFINITION}}/g, htmlDefinition);
 
     return {
       statusCode: 200,

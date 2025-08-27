@@ -24,8 +24,5 @@
       "./node_modules/@types"
     ]
   },
-  "exclude": [
-    "node_modules",
-    "cdk.out"
-  ]
+  "exclude": ["node_modules", "src/**/deno-test/**/*", "src/**/*.test.ts", "cdk.out"]
 }
